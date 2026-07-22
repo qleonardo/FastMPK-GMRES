@@ -42,4 +42,6 @@ For a single matrix:
 
 ## Reference
 
-If you use this code, please cite our SC26 paper (to appear).
+If you use this code, please cite:
+
+> Haozhong Qiu et al., "FastMPK: Unleashing Cache Reuse for Sparse Matrix Power Kernels on Many-Core Architectures," *SC26: The International Conference for High Performance Computing, Networking, Storage, and Analysis*, 2026. (to appear)
