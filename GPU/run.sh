@@ -3,7 +3,7 @@
 # Usage: bash run.sh
 # Set MATRIX_DIR below to the path of your matrix directory
 
-MATRIX_DIR="../../../matrix"
+MATRIX_DIR="${MATRIX_DIR:-../matrix}"
 
 matrices=(
     "af_shell10"

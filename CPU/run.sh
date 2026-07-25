@@ -14,7 +14,7 @@
 echo "=== RUNNING ON NODE: $(hostname) ==="
 echo "=== JOBID: $SLURM_JOB_ID ==="
 
-MATRIX_DIR="../../../matrix"
+MATRIX_DIR="${MATRIX_DIR:-../matrix}"
 
 # Auto-detect: use all physical cores of NUMA node 0
 NUMA_BIND=$(lscpu | awk '/^NUMA node0 CPU/ {print $NF}')
