@@ -289,5 +289,15 @@ int main(int argc, char* argv[]) {
     }
     csv.close();
 
+    // End-to-end speedup of FastMPK over the Ginkgo baseline
+    double t_ginkgo = -1, t_fastmpk = -1;
+    for (const auto& res : results) {
+        if (res.method_name == "Ginkgo (GPU)") t_ginkgo = res.time_seconds;
+        if (res.method_name == "FastMPK") t_fastmpk = res.time_seconds;
+    }
+    if (t_ginkgo > 0 && t_fastmpk > 0)
+        std::cout << "\nFastMPK end-to-end speedup over Ginkgo: "
+                  << std::fixed << std::setprecision(2) << t_ginkgo / t_fastmpk << "x" << std::endl;
+
     return 0;
 }

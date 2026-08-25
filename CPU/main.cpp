@@ -279,14 +279,24 @@ int main(int argc, char* argv[]) {
     if (csv.tellp() == 0) csv << "Matrix,Rows,NNZ,Method,Iterations,Time\n";
 
     for (const auto& res : results) {
-        std::cout << std::left << std::setw(15) << res.method_name 
-                  << std::setw(10) << res.iterations 
+        std::cout << std::left << std::setw(15) << res.method_name
+                  << std::setw(10) << res.iterations
                   << std::setw(15) << res.time_seconds << std::endl;
-        
-        csv << filename << "," << n << "," << nnz << "," 
+
+        csv << filename << "," << n << "," << nnz << ","
             << res.method_name << "," << res.iterations << "," << res.time_seconds << "\n";
     }
     csv.close();
+
+    // End-to-end speedup of FastMPK over the Ginkgo baseline
+    double t_ginkgo = -1, t_fastmpk = -1;
+    for (const auto& res : results) {
+        if (res.method_name == "Ginkgo") t_ginkgo = res.time_seconds;
+        if (res.method_name == "FastMPK") t_fastmpk = res.time_seconds;
+    }
+    if (t_ginkgo > 0 && t_fastmpk > 0)
+        std::cout << "\nFastMPK end-to-end speedup over Ginkgo: "
+                  << std::fixed << std::setprecision(2) << t_ginkgo / t_fastmpk << "x" << std::endl;
 
     return 0;
 }

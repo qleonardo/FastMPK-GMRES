@@ -1,7 +1,15 @@
 #!/bin/bash
-# Batch run script for GMRES (GPU)
+#SBATCH --job-name=gmres_gpu
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH --gres=gpu:1
+#SBATCH --time=00:30:00
+#SBATCH -o slurm-%j.out
+#SBATCH -e slurm-%j.err
+# Quick-verification script for FastMPK-GMRES GPU.
 # Usage: bash run.sh
-# Set MATRIX_DIR below to the path of your matrix directory
+# Optional env override (no script editing needed):
+#   MATRIX_DIR=<path>
 
 MATRIX_DIR="${MATRIX_DIR:-../matrix}"
 

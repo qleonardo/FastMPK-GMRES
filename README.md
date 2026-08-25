@@ -7,7 +7,7 @@ Replaces the standard CSR-based SpMV in the polynomial preconditioner with FastM
 ## Quick Start
 
 ```bash
-# Download test matrices
+# Download test matrices (requires Python 3)
 python download_matrices.py --dir matrix
 
 # Build & run (CPU)
@@ -34,10 +34,38 @@ FastMPK-GMRES/
 
 ## Dependencies
 
+- Python 3 (for `download_matrices.py`)
 - CMake ≥ 3.16
-- [Ginkgo](https://github.com/ginkgo-project/ginkgo)
+- [Ginkgo](https://github.com/ginkgo-project/ginkgo) (v1.11.0, built with CUDA support for the GPU part)
 - OpenMP
-- GPU: CUDA Toolkit ≥ 11.7
+- GPU: CUDA Toolkit ≥ 11.7 (Ginkgo currently supports up to CUDA 12.x)
+
+## Run
+
+`run.sh` performs a quick verification: it auto-configures the thread count and NUMA binding on CPU (skipping binding with a warning if the topology cannot be detected) and runs both solver variants over the test matrices. After each matrix, the program prints iteration counts and times, followed by the end-to-end speedup:
+
+```
+=== Results ===
+Method         Iter      Time(s)
+Ginkgo         22        12.06
+FastMPK        22        7.09
+
+FastMPK end-to-end speedup over Ginkgo: 1.35x
+```
+
+Both variants must report identical iteration counts (identical arithmetic). All machine-specific settings are configurable via environment variables — no script editing needed:
+
+```bash
+bash run.sh                                  # defaults everywhere
+MATRIX_DIR=/path/to/mat bash run.sh          # custom matrix directory
+OMP_NUM_THREADS=32 bash run.sh               # custom thread count
+NUMA_CMD="none" bash run.sh                  # disable NUMA binding
+```
+
+Single matrix:
+```bash
+./build/bench <matrix.mtx>
+```
 
 ## Reference
 
