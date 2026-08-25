@@ -47,10 +47,10 @@ FastMPK-GMRES/
 ```
 === Results ===
 Method         Iter      Time(s)
-Ginkgo         22        12.06
-FastMPK        22        7.09
+Ginkgo         54        31.21
+FastMPK        54        14.20
 
-FastMPK end-to-end speedup over Ginkgo: 1.35x
+FastMPK end-to-end speedup over Ginkgo: 2.20x
 ```
 
 Both variants must report identical iteration counts (identical arithmetic). All machine-specific settings are configurable via environment variables — no script editing needed:
