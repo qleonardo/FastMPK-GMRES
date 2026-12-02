@@ -26,6 +26,19 @@ __forceinline__ __device__ void ReduceSum(VALUE_TYPE &val, unsigned int mask)
         val += __shfl_down_sync(mask, val, offset);
 }
 
+// Mask of the ThreadPerRow consecutive lanes handling one row. Rows are packed
+// in whole warps (32 % ThreadPerRow == 0), so the group is aligned in-warp.
+// __shfl_down_sync traps as an illegal instruction if a thread passes a mask
+// that does not include itself, so the previous ballot-based mask (nonzero only
+// for the first row of each block) must not be used.
+template <int ThreadPerRow>
+__forceinline__ __device__ unsigned int RowLaneMask()
+{
+    const unsigned int bits = 0xffffffffu >> (32 - ThreadPerRow);
+    const unsigned int base = (threadIdx.x & 31) & ~(unsigned int)(ThreadPerRow - 1);
+    return bits << base;
+}
+
 
 // -----------------------------------------------------------------------------
 // SpMV_kernel_once (Newton Basis)
@@ -39,7 +52,7 @@ __global__ void SpMV_kernel_once(int m, int offset, const int *csrRowPtr, const 
     
 	const int row_id = threadIdx.x / ThreadPerRow;
 	const int lane_id = threadIdx.x & (ThreadPerRow-1);
-	const unsigned int mask = __ballot_sync(0xffffffff, (row_id % RowPerBlock) == (lane_id / ThreadPerRow));
+	const unsigned int mask = RowLaneMask<ThreadPerRow>();
 
     const int row = st + row_id;
     if (row < ed)
@@ -70,7 +83,7 @@ __global__ void SpMV_kernel_twice(const int *csrRowPtr, const int *csrColIdx, co
 
 	const int row_id = threadIdx.x / ThreadPerRow;
 	const int lane_id = threadIdx.x & (ThreadPerRow-1);
-	unsigned int mask = __ballot_sync(0xffffffff, (row_id % RowPerBlock) == (lane_id / ThreadPerRow));
+	unsigned int mask = RowLaneMask<ThreadPerRow>();
     
     for(int row = st + row_id; row < ed; row += RowPerBlock)
     {
